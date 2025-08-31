@@ -4,36 +4,161 @@
   <meta charset="UTF-8">
   <title>SearchBirch</title>
   <style>
+    :root {
+      --bg: #f4f4f4;
+      --text: #333;
+      --header-bg: #333;
+      --header-text: #fff;
+      --card-bg: #fff;
+      --link: #3d95ce;
+      --link-hover: #2c7bb6;
+    }
+    body.dark {
+      --bg: #181a1b;
+      --text: #eee;
+      --header-bg: #111;
+      --header-text: #f9f9f9;
+      --card-bg: #222;
+      --link: #6ab0ff;
+      --link-hover: #8cc4ff;
+    }
     body {
       font-family: Arial, sans-serif;
-      background: #f4f4f4;
+      background: var(--bg);
+      color: var(--text);
       margin: 0;
       padding: 0;
       text-align: center;
+      transition: background 0.3s, color 0.3s;
     }
     header {
-      background: #333;
-      color: #fff;
+      background: var(--header-bg);
+      color: var(--header-text);
       padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
     .container {
       max-width: 900px;
       margin: 30px auto;
       padding: 20px;
-      background: #fff;
+      background: var(--card-bg);
       box-shadow: 0 0 5px rgba(0,0,0,0.1);
+      border-radius: 6px;
+      transition: background 0.3s;
+    }
+    button.toggle {
+      background: #3d95ce;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button.toggle:hover {
+      background: #2c7bb6;
+    }
+
+    /* -------- Google CSE Overrides -------- */
+    .gsc-control-cse {
+      background: var(--card-bg) !important;
+      border: none !important;
+      padding: 0 !important;
+    }
+    .gsc-search-box input.gsc-input {
+      background: var(--bg) !important;
+      color: var(--text) !important;
+      border: 1px solid #888 !important;
+      border-radius: 4px 0 0 4px !important;
+      padding: 10px !important;
+      font-size: 16px !important;
+    }
+    .gsc-search-button-v2 {
+      background: #3d95ce !important;
+      border-radius: 0 4px 4px 0 !important;
+      border: none !important;
+      padding: 10px 16px !important;
+    }
+    .gsc-search-button-v2:hover {
+      background: #2c7bb6 !important;
+    }
+    .gs-title a {
+      color: var(--link) !important;
+      font-size: 18px !important;
+      text-decoration: none !important;
+    }
+    .gs-title a:hover {
+      color: var(--link-hover) !important;
+      text-decoration: underline !important;
+    }
+    .gs-snippet {
+      color: var(--text) !important;
+      font-size: 14px !important;
+    }
+    .gs-visibleUrl {
+      color: #888 !important;
+      font-size: 12px !important;
+    }
+    .gsc-result {
+      background: var(--card-bg) !important;
+      padding: 15px !important;
+      border-radius: 6px !important;
+      margin-bottom: 15px !important;
+      box-shadow: 0 0 4px rgba(0,0,0,0.2) !important;
+    }
+    .gsc-webResult.gsc-result.gsc-promotion {
+      background: #444 !important;
+      color: #fff !important;
     }
   </style>
 </head>
 <body>
   <header>
     <h1>🌲 SearchBirch</h1>
-    <p>Search the web directly from here</p>
+    <button class="toggle" id="modeToggle">Toggle Dark Mode</button>
   </header>
 
   <div class="container">
+    <!-- Google CSE Embed -->
     <script async src="https://cse.google.com/cse.js?cx=26c00c3baf92d4933"></script>
     <div class="gcse-search"></div>
   </div>
+
+  <script>
+    // --- Cookie Helpers ---
+    function setCookie(name, value, days) {
+      let expires = "";
+      if (days) {
+        const date = new Date();
+        date.setTime(date.getTime() + (days*24*60*60*1000));
+        expires = "; expires=" + date.toUTCString();
+      }
+      document.cookie = name + "=" + (value || "") + expires + "; path=/";
+    }
+    function getCookie(name) {
+      const nameEQ = name + "=";
+      const ca = document.cookie.split(';');
+      for(let i=0;i < ca.length;i++) {
+        let c = ca[i];
+        while (c.charAt(0)==' ') c = c.substring(1,c.length);
+        if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length,c.length);
+      }
+      return null;
+    }
+
+    // --- Apply saved mode ---
+    const savedMode = getCookie("theme");
+    if (savedMode === "dark") {
+      document.body.classList.add("dark");
+    }
+
+    // --- Toggle button ---
+    document.getElementById("modeToggle").addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      setCookie("theme", document.body.classList.contains("dark") ? "dark" : "light", 365);
+    });
+  </script>
 </body>
 </html>
